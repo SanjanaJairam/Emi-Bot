@@ -1,6 +1,7 @@
 /* Working together (body doubling) and breaks, with the time ring around Emi. */
 
-const FOCUS_MINUTES = { low: 10, ok: 15, good: 25 };
+/* Focus sessions are 20 minutes: a little shorter than the classic 25-minute Pomodoro. */
+const FOCUS_MINUTES = { low: 20, ok: 20, good: 20 };
 const BREAK_MINUTES = 5;
 const focusLen = () => FOCUS_MINUTES[S.energy || "ok"];
 const RING_LENGTH = 2 * Math.PI * 140; // circumference of the ring circle (r = 140)
@@ -17,6 +18,7 @@ function startBreak() {
   S.session = { kind: "break", len: BREAK_MINUTES, end: Date.now() + BREAK_MINUTES * unit(), warned: true };
   addStar();
   save();
+  emiWalk();
   say(pick([`Break: ${dur(BREAK_MINUTES)}. Stand up and move.`, "Break time! Stretch with me. Maybe grab some water.", "Let's rest together. Stretch, sip some water, look out a window. I'll tell you when it's time."]), "stretch");
   renderAll();
 }

@@ -10,19 +10,42 @@ const hint = text => h("div", { class: "hint" }, text);
 const choiceGrid = (options, isPicked, onPick) => h("div", { class: "choice" },
   options.map(([value, label, sub]) => h("button", { "aria-pressed": String(isPicked(value)), onclick: () => onPick(value) }, label, h("small", {}, sub))));
 
+/** True while Emi still needs a setup answer or today's energy check-in. */
+const needsCheckIn = () => S.onboard < 3 || (S.energyDate !== today() && !S.session);
+
+/* The check-in card only appears for setup and the daily energy question; the rest of the time the chat takes its place. */
 function renderNow() {
   const card = $("nowCard");
   card.innerHTML = "";
-  const needsEnergy = S.onboard === 2 || S.energyDate !== today();
-
+  const on = needsCheckIn();
+  const was = document.documentElement.dataset.checkin;
+  document.documentElement.dataset.checkin = on ? "on" : "off";
+  if (!on) { if (was === "on" || currentTab() === "now") switchTab("emi"); return; }
+  if (currentTab() !== "now") switchTab("now");
   if (S.onboard === 0) return card.append(...askName());
   if (S.onboard === 1) return card.append(...askTalkStyle());
   if (S.onboard === 2 && S.remindAsked === false) return card.append(...askRemindStyle());
-  if (needsEnergy && !S.session) return card.append(...askEnergy());
-  if (S.session) return card.append(...sessionView());
+  card.append(...askEnergy());
+}
 
-  const t = currentTask();
-  card.append(...(t ? taskView(t) : firstTaskView()));
+/* ---------- The Pomodoro timer under Emi ---------- */
+function renderPomo() {
+  const box = $("pomo");
+  box.hidden = S.onboard < 3;
+  $("jarCard").hidden = S.onboard < 3; // stars and timer appear once setup is done
+  box.innerHTML = "";
+  const s = S.session;
+  const head = h("div", { class: "tile-head pomo-head" },
+    h("span", { class: "eyebrow" }, "Pomodoro"),
+    h("span", { class: "count pomo-state" }, h("span", { class: "pomo-dot" + (s ? " on " + s.kind : "") }), s ? (s.kind === "focus" ? "Focus" : "Break") : "Ready"));
+  const time = h("div", { class: "pomo-time", id: "timerText" }, fmtClock(s ? s.end - Date.now() : focusLen() * unit()));
+  const row = h("div", { class: "pomo-actions" });
+  if (!s) row.append(
+    h("button", { class: "btn btn-main", onclick: startFocus }, `Start ${dur(focusLen())}`),
+    h("button", { class: "pill", onclick: startBreak }, `Break ${dur(BREAK_MINUTES)}`));
+  else if (s.kind === "focus") row.append(h("button", { class: "pill", onclick: () => stopSession(true) }, "Stop"));
+  else row.append(h("button", { class: "btn btn-main", onclick: () => stopSession(false) }, "Back to work"));
+  box.append(head, time, row);
 }
 
 /* ---------- Setup: four gentle questions ---------- */
@@ -80,77 +103,4 @@ function setEnergy(level, skipped) {
     say(pick(lines[level]), level === "low" ? "sleepy" : "happy");
   }
   renderAll();
-}
-
-/* ---------- Working together / break ---------- */
-function sessionView() {
-  const s = S.session, focus = s.kind === "focus", t = currentTask();
-  const step = focus && t ? nextStep(t) : null;
-  const parts = [
-    eyebrow(focus ? "Working together" : "Break time"),
-    title(focus ? (t ? t.title : "Your work") : "Stretch, sip, look away"),
-    h("div", { class: "timer", id: "timerText" }, fmtClock(s.end - Date.now())),
-  ];
-  if (step) parts.push(stepBox(t, step, false));
-  parts.push(focus
-    ? h("div", { class: "row" },
-        h("button", { class: "btn soft", onclick: () => stopSession(true) }, "Stop for now"),
-        t ? h("button", { class: "btn soft", onclick: () => { stopSession(true); completeTask(t); } }, "Task is done") : "")
-    : h("div", { class: "row" }, h("button", { class: "btn", onclick: () => stopSession(false) }, "I'm ready to go back")));
-  return parts;
-}
-
-/* ---------- One task, one step ---------- */
-function firstTaskView() {
-  const input = h("input", { class: "field", id: "firstTask", placeholder: "e.g. Write intro paragraph", autocomplete: "off" });
-  const go = () => {
-    const t = addTask(input.value);
-    if (!t) return;
-    S.currentId = t.id; save();
-    say("Got it. Want me to break it into tiny steps?", "happy");
-    renderAll();
-  };
-  input.onkeydown = e => { if (e.key === "Enter") go(); };
-  return [eyebrow("Right now"), title("What's one thing you'd like to do?"), h("label", { class: "sr", for: "firstTask" }, "One task"), input,
-    h("div", { class: "row" }, h("button", { class: "btn", onclick: go }, "Add it"))];
-}
-
-function taskView(t) {
-  const step = nextStep(t);
-  const heading = title(t.title);
-  if (t.example) heading.append(h("span", { class: "tag" }, "Example"));
-  const parts = [eyebrow("Right now"), heading];
-
-  if (step) parts.push(stepBox(t, step, true));
-  else if (t.steps.length) parts.push(hint("All steps done! You can mark the task finished."));
-  else {
-    const btn = h("button", { class: "btn butter" }, "Break it into tiny steps");
-    btn.onclick = () => breakDown(t, btn);
-    parts.push(h("div", { class: "row" }, btn));
-  }
-
-  parts.push(
-    h("div", { class: "row" }, h("button", { class: "btn", onclick: startFocus }, `Start ${dur(focusLen())} with Emi`)),
-    h("div", { class: "row spread" },
-      openTasks().length > 1 ? h("button", { class: "link-btn", onclick: cycleTask }, "Show a different task") : h("span"),
-      h("button", { class: "link-btn", onclick: () => completeTask(t) }, "Mark task done")));
-  return parts;
-}
-
-function stepBox(t, step, canShrink) {
-  const check = h("input", { type: "checkbox", class: "check", id: "stepCheck", "aria-label": "Step done: " + step.text });
-  check.onchange = () => {
-    step.done = true; save();
-    say(nextStep(t)
-      ? pick(["Next step.", "Yes! On to the next tiny step.", "Lovely. One step at a time, just like that."])
-      : pick(["All steps done.", "That was the last step!", "That was the last step. You did all of it."]), "love");
-    setTimeout(idleIfFree, 3000);
-    renderNow(); renderList();
-  };
-  const box = h("div", { class: "step-box" }, check,
-    h("div", { class: "txt" }, h("span", { class: "lbl" }, `Next tiny step · ${t.steps.indexOf(step) + 1} of ${t.steps.length}`), step.text));
-  if (!canShrink) return box;
-  const smaller = h("button", { class: "link-btn" }, "Make this step smaller");
-  smaller.onclick = () => makeSmaller(t, step, smaller);
-  return h("div", { class: "step" }, box, h("div", {}, smaller));
 }

@@ -1,16 +1,24 @@
 /* Wiring and start-up. */
 
+const currentTab = () => document.documentElement.dataset.tab || "emi";
 function switchTab(name) {
+  if (name === "now" && !needsCheckIn()) name = "emi";
+  if (name === "emi") document.querySelector(".tab-emi").classList.remove("ping");
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
   ["now", "list", "talk"].forEach(n => { $("tab-" + n).hidden = n !== name; });
+  document.documentElement.dataset.tab = name; // on phones, Emi shrinks to a small avatar on List and Talk
   if (name === "talk") $("log").scrollTop = $("log").scrollHeight;
+  if (window.innerWidth < 1100) window.scrollTo({ top: 0 });
 }
 
 function renderAll() {
   const chip = $("energyChip");
   chip.hidden = !(S.onboard >= 3 && S.energy);
-  chip.textContent = "Energy · " + ({ low: "low", ok: "okay", good: "good" }[S.energy] || "");
-  renderNow(); renderList(); renderJar(); tick();
+  const lvl = { low: "Low", ok: "Okay", good: "Good" }[S.energy] || "";
+  chip.innerHTML = "";
+  chip.append(h("span", { class: "energy-dot e-" + (S.energy || "ok"), "aria-hidden": "true" }), h("span", { class: "energy-k" }, "Energy"), " " + lvl);
+  chip.setAttribute("aria-label", `Energy today: ${lvl}. Tap to change.`);
+  renderNow(); renderPomo(); renderList(); renderJar(); tick();
 }
 
 /** Runs every second: the session timer, or nudges when no session is running. */
@@ -116,3 +124,22 @@ function start() {
 }
 
 start();
+
+/* Desktop frame: the same margin on all four sides; the 1344x804 design scales to fill
+   what's inside (85%-115%). Very short windows get the slim jar (a 728px-tall design).
+   Below 85% the columns narrow or the page scrolls, so text never gets too small. */
+function fitFrame() {
+  const root = document.documentElement;
+  if (innerWidth < 1100) { ["--zoom", "--app-h", "--app-w"].forEach(v => root.style.removeProperty(v)); delete root.dataset.tight; return; }
+  const pad = parseFloat(getComputedStyle(document.body).paddingTop) || 56;
+  const W = innerWidth - 2 * pad, H = innerHeight - 2 * pad;
+  const tight = H / 804 < .85;
+  const designH = tight ? 728 : 804;
+  const z = Math.max(.85, Math.min(1.15, W / 1344, H / designH));
+  root.dataset.tight = tight ? "1" : "";
+  root.style.setProperty("--zoom", z.toFixed(4));
+  root.style.setProperty("--app-w", (W / z) + "px");
+  root.style.setProperty("--app-h", Math.max(designH, H / z) + "px");
+}
+addEventListener("resize", fitFrame);
+fitFrame();

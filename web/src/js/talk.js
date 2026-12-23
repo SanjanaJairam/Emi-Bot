@@ -4,7 +4,14 @@
 
 function addMsg(role, text) {
   const msg = h("div", { class: "msg " + role }, text);
-  $("log").append(msg);
+  if (role === "emi-m") {
+    // Emi's messages sit beside a tiny Emi face; back-to-back messages share one face.
+    const last = $("log").lastElementChild;
+    const row = h("div", { class: "emi-row" + (last && last.classList.contains("emi-row") ? " cont" : "") });
+    const face = $("emiFaceTpl").content.firstElementChild.cloneNode(true); // Emi's little face
+    row.append(face, msg);
+    $("log").append(row);
+  } else $("log").append(msg);
   $("log").scrollTop = $("log").scrollHeight;
   return msg;
 }
@@ -27,20 +34,48 @@ function renderTalk() {
   } else if (!S.chat.length) {
     addMsg("emi-m", hi + "Tell me what you're working on, ask for help starting, or tell me how you feel.");
   }
-  $("aiStatus").textContent = S.smart
-    ? "Smart help is on. What you type here is sent to Claude to write Emi's replies."
-    : "Want to type to Emi freely? Turn on Smart help in Settings.";
+  const status = $("aiStatus");
+  status.innerHTML = "";
+  if (S.smart) status.textContent = "Smart help is on. What you type here is sent to Claude to write Emi's replies.";
+  else status.append("Want to type to Emi freely? ", h("button", { class: "link-btn", type: "button", onclick: openSettings }, "Turn on Smart help"));
 }
 
 /* ---------- Tap-to-reply conversations ----------
    Each step returns { text, mood, options }. An option's target is either the name of the
    next step, or a function to run. A function can return "stay" to keep its own choices. */
-const goNow = fn => () => { switchTab("now"); fn(); };
+/* Sessions can start from the chat; on phones we hop to the Emi tab so the timer is in view. */
+const goNow = fn => () => { if (window.innerWidth < 1100) switchTab("emi"); fn(); };
 const openList = () => switchTab("list");
 
 const TALK_FLOWS = {
   root: () => ({ text: pick(["What do you need?", "What would help right now?", "I'm here. What would help right now?"]), mood: "wave",
-    options: [["Help me start", "start"], ["I feel overwhelmed", "overwhelm"], ["Plan my next hour", "plan"], ["How am I doing?", "doing"]] }),
+    options: [["Help me break down a task", "breakdown"], ["Help me start", "start"], ["I feel overwhelmed", "overwhelm"], ["Plan my next hour", "plan"], ["How am I doing?", "doing"]] }),
+
+  breakdown: () => {
+    const t = currentTask();
+    if (!t) return { text: "Add one thing you'd like to do in My list, and I'll break it into tiny steps.", mood: "idle", options: [["Open my list", openList]] };
+    ensureSteps(t); renderAll();
+    const left = t.steps.filter(s => !s.done);
+    if (!left.length) return { text: `Every step of "${t.title}" is done. Want to mark it finished?`, mood: "love",
+      options: [["Mark it done", () => { completeTask(t); return "root"; }], ["Talk about something else", "root"]] };
+    const list = left.map((s, i) => `${i + 1}. ${s.text}`).join("\n");
+    return {
+      text: `Here's "${t.title}" in tiny steps:\n${list}\n\nJust the first one for now.`,
+      mood: "happy",
+      options: [[`Start ${dur(focusLen())} together`, goNow(startFocus)], ["I did the first step", "stepDone"], ["Make it even smaller", () => { builtInSmaller(t, left[0]); runFlow("breakdown"); return "stay"; }], ["A different task", () => { cycleTask(); runFlow("breakdown"); return "stay"; }]],
+    };
+  },
+
+  stepDone: () => {
+    const t = currentTask(), step = t && nextStep(t);
+    if (step) { step.done = true; save(); renderList(); }
+    const next = t && nextStep(t);
+    return next
+      ? { text: pick(["Yes! Next tiny step: ", "Lovely. Next: ", "One down. Next tiny step: "]) + next.text, mood: "love",
+          options: [["Done with that one too", "stepDone"], [`Start ${dur(focusLen())} together`, goNow(startFocus)]] }
+      : { text: "That was the last step. You did all of it.", mood: "love",
+          options: [["Mark the task done", () => { if (t) completeTask(t); return "root"; }], ["Thanks, Emi", "root"]] };
+  },
 
   start: () => ({ text: "Let's find a tiny way in. Which feels closest?", mood: "think",
     options: [["I don't know where to begin", "begin"], ["It feels too big", "begin"], ["I keep getting distracted", "distract"]] }),
@@ -53,7 +88,7 @@ const TALK_FLOWS = {
     return {
       text: step ? `Let's start "${t.title}" with one tiny step: ${step.text}.` : `All the steps for "${t.title}" are done. You can mark it finished.`,
       mood: "happy",
-      options: [[`Start ${dur(focusLen())} together`, goNow(startFocus)], ["Make it even smaller", () => { if (step) { builtInSmaller(t, step); switchTab("now"); } }]],
+      options: [[`Start ${dur(focusLen())} together`, goNow(startFocus)], ["Show me all the steps", "breakdown"]],
     };
   },
 
@@ -64,7 +99,7 @@ const TALK_FLOWS = {
     options: [["Okay, I breathed", "oneThing"], ["It's more than work", "heavy"]] }),
 
   oneThing: () => ({ text: "Thank you. Now we pick just one thing. Everything else can wait safely in your list.", mood: "comfort",
-    options: [["Show me one thing", () => switchTab("now")], ["I need a break", goNow(startBreak)]] }),
+    options: [["Show me one thing", "breakdown"], ["I need a break", goNow(startBreak)]] }),
 
   heavy: () => ({ text: "Thank you for telling me. I'm a robot cat, so I can't help the way a person can. Talking to someone you trust, like a friend, family member or counselor, can really help. If you're in danger or crisis, a crisis line can help right now.", mood: "comfort",
     options: [["Show support numbers", () => showSupport({ noticed: false })], ["Okay", "root"]] }),
@@ -121,7 +156,7 @@ function chatPrompt() {
     .join("\n") || "(none)";
   const history = S.chat.slice(-12).map(m => (m.role === "user" ? "User: " : "Emi: ") + m.text).join("\n");
   const time = new Date().toLocaleString([], { weekday: "long", hour: "numeric", minute: "2-digit" });
-  return `You are Emi, a small, soft cat desk-buddy robot with a glowing antenna. You keep a student company while they work, like a calm body double. Many of your users are neurodivergent (ADHD, autism, dyslexia).
+  return `You are Emi, a small, soft kitten desk buddy with big brown eyes. You keep a student company while they work, like a calm body double. Many of your users are neurodivergent (ADHD, autism, dyslexia).
 
 How you talk:
 - ${TONE[S.empathy]}

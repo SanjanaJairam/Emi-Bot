@@ -25,6 +25,7 @@ function addTask(title, { later = false } = {}) {
 
 function completeTask(t) {
   t.done = true; t.doneAt = Date.now(); save();
+  emiWalk();
   say(pick([`Done: ${t.title}.`, `You finished "${t.title}"! Nice work.`, `You finished "${t.title}". That took effort, and you did it. Take a breath before the next thing.`]), "happy");
   setTimeout(() => { if (!prompting && !S.session) setMood("idle"); }, 4000);
   renderAll();

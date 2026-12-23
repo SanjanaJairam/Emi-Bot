@@ -1,6 +1,10 @@
 /* Emi's face, words, voice and chime. */
 
 const emi = $("emi");
+/* Emi talks in comic balloons, drawn like stickers (see "Emi's comic balloons" in app.css). */
+document.documentElement.dataset.bubble = "comic-pop";
+/* Winter (Dec to Feb): Emi wears a cozy scarf. */
+if ([11, 0, 1].includes(new Date().getMonth())) emi.dataset.season = "winter";
 
 const MOOD_LABELS = {
   idle: "Emi the cat, sitting with you", wave: "Emi waving hello", happy: "Emi smiling happily",
@@ -9,11 +13,19 @@ const MOOD_LABELS = {
   think: "Emi thinking", comfort: "Emi holding a heart for you",
 };
 const isMood = m => m in MOOD_LABELS;
+/* A short title for Emi's bubble, by mood (empty = no title). */
+const MOOD_TAGS = {
+  idle: "", wave: "", happy: "Nice work", love: "Yay", sleepy: "Rest", stretch: "Stretch break",
+  sip: "Water break", eat: "Snack time", focus: "Working together", think: "Thinking", comfort: "I'm here",
+};
 
 function setMood(mood) {
   emi.dataset.mood = mood;
   emi.querySelectorAll("[data-m]").forEach(el => el.toggleAttribute("hidden", !el.dataset.m.split(" ").includes(mood)));
   emi.setAttribute("aria-label", MOOD_LABELS[mood] || MOOD_LABELS.idle);
+  const tag = $("bubbleTag"); if (tag) tag.textContent = MOOD_TAGS[mood] || "";
+  // Comic voice: thinking gets a thought cloud, quiet moments (focus, rest) get a dashed whisper balloon.
+  const sp = $("speech"); if (sp) sp.dataset.voice = mood === "think" ? "thought" : (mood === "focus" || mood === "sleepy") ? "whisper" : "say";
 }
 
 /** True while Emi's bubble is waiting for an answer (its buttons are showing). */
@@ -27,6 +39,9 @@ function say(text, mood, actions = []) {
   const box = $("bubbleActions");
   box.innerHTML = "";
   prompting = actions.length > 0;
+  // On phones, a little dot on the Emi tab when she's asking something and you're on another tab.
+  const emiTab = document.querySelector(".tab-emi");
+  if (emiTab && prompting && window.innerWidth < 1100 && (document.documentElement.dataset.tab || "emi") !== "emi") emiTab.classList.add("ping");
   actions.slice(0, 2).forEach((a, i) => box.append(h("button", {
     class: i ? "btn soft" : "btn",
     onclick: () => { box.innerHTML = ""; prompting = false; a.fn(); },
@@ -63,6 +78,19 @@ function chime() {
       osc.start(t); osc.stop(t + .65);
     });
   } catch {}
+}
+
+/** Peek up from the bottom corner once. Only for a reason (a nudge, a break, a finished task),
+    never during a focus timer, never in Calm mode or with reduced motion. */
+let walking = false;
+function emiWalk() {
+  const w = $("walker");
+  if (!w || walking || S.calm || (S.session && S.session.kind === "focus")) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  walking = true;
+  w.hidden = false;
+  w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
+  setTimeout(() => { w.classList.remove("go"); w.hidden = true; walking = false; }, 4800);
 }
 
 function wiggle() {
