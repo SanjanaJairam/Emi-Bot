@@ -1,140 +1,170 @@
-<svg class="emi" id="emi" viewBox="0 0 240 230" data-mood="idle" role="img" aria-label="Emi the cat">
+<svg class="emi" id="emi" viewBox="0 0 240 230" data-mood="idle" role="img" aria-label="Emi the kitten">
   <defs>
-    <radialGradient id="emiGlow">
-      <stop offset="0" stop-color="#FFD166" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#FFD166" stop-opacity="0"/>
+    <filter id="emiPaint" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="emiSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4.5"/></filter>
+    <radialGradient id="emiIris" cx="50%" cy="72%" r="70%">
+      <stop offset="0" stop-color="#C48A52"/><stop offset=".55" stop-color="#7A4A2C"/><stop offset="1" stop-color="#4A2A18"/>
     </radialGradient>
+    <pattern id="emiDots" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+      <ellipse cx="9" cy="9" rx="5.5" ry="3.2" fill="#8FC7CA"/>
+      <ellipse cx="32" cy="14" rx="5" ry="3" fill="#F2A28E" transform="rotate(40 32 14)"/>
+      <ellipse cx="18" cy="33" rx="5.2" ry="3.1" fill="#A9C48F" transform="rotate(-30 18 33)"/>
+      <ellipse cx="40" cy="38" rx="4.4" ry="2.8" fill="#F4CF7E"/>
+    </pattern>
+    <clipPath id="emiHead"><path d="M120 46 C176 46 208 80 208 126 C208 172 172 200 120 200 C68 200 32 172 32 126 C32 80 64 46 120 46 Z"/></clipPath>
   </defs>
-  <ellipse class="shadow" cx="120" cy="214" rx="80" ry="9"/>
-  <g class="bodyg">
-    <!-- robot antenna: Emi is a desk robot, the bulb glows -->
-    <g class="antenna">
-      <path class="stem" d="M120 76 Q117 58 124 42"/>
-      <circle class="halo" cx="124" cy="36" r="15" fill="url(#emiGlow)"/>
-      <circle class="bulb" cx="124" cy="36" r="6.5"/>
+  <g transform="translate(-6 -10) scale(1.05)">
+  <g class="bodyg" filter="url(#emiPaint)">
+    <!-- big ears standing up out of the headscarf -->
+    <g class="ears">
+      <path class="ginger line" d="M38 98 Q26 46 42 18 Q48 11 55 15 Q82 30 100 54 Z"/>
+      <path class="ear" d="M47 86 Q39 50 48 30 Q68 41 85 58 Z"/>
+      <path class="ginger line" d="M202 98 Q214 46 198 18 Q192 11 185 15 Q158 30 140 54 Z"/>
+      <path class="ear" d="M193 86 Q201 50 192 30 Q172 41 155 58 Z"/>
+      <path class="tuft" d="M46 80 q7 -12 16 -16 M49 68 q7 -9 15 -12 M194 80 q-7 -12 -16 -16 M191 68 q-7 -9 -15 -12"/>
     </g>
-    <!-- stretch paws sit behind the head -->
-    <g data-m="stretch" class="paws-up">
-      <path class="fur line" d="M66 118 Q44 84 40 52 Q38 36 52 36 Q64 38 66 54 Q72 84 92 108 Z"/>
-      <path class="fur line" d="M174 118 Q196 84 200 52 Q202 36 188 36 Q176 38 174 54 Q168 84 148 108 Z"/>
+    <!-- round, chubby face: fullest at the cheeks -->
+    <path class="fur" d="M120 46 C176 46 208 80 208 126 C208 172 172 200 120 200 C68 200 32 172 32 126 C32 80 64 46 120 46 Z"/>
+    <path class="ginger" clip-path="url(#emiHead)" d="M10 10 H230 V136 C212 126 192 114 172 112 C156 110 136 98 120 84 C104 98 84 110 68 112 C48 114 28 126 10 136 Z"/>
+    <ellipse class="glow" cx="120" cy="78" rx="38" ry="12" filter="url(#emiSoft)"/>
+    <path class="line nofill" d="M120 46 C176 46 208 80 208 126 C208 172 172 200 120 200 C68 200 32 172 32 126 C32 80 64 46 120 46 Z"/>
+    <path class="stripe" d="M34 116 q12 -3 20 1 M35 128 q10 -3 17 0 M206 116 q-12 -3 -20 1 M205 128 q-10 -3 -17 0"/>
+    <!-- winter: a dotted headscarf that hugs the face (Dec to Feb) -->
+    <g class="hood">
+      <path class="hk-base" fill-rule="evenodd" d="M120 34 C184 34 220 72 220 126 C220 180 180 212 120 212 C60 212 20 180 20 126 C20 72 56 34 120 34 Z M120 64 C168 64 197 92 199 126 C201 168 168 196 120 198 C72 196 39 168 41 126 C43 92 72 64 120 64 Z"/>
+      <path class="hk-dots" fill-rule="evenodd" d="M120 34 C184 34 220 72 220 126 C220 180 180 212 120 212 C60 212 20 180 20 126 C20 72 56 34 120 34 Z M120 64 C168 64 197 92 199 126 C201 168 168 196 120 198 C72 196 39 168 41 126 C43 92 72 64 120 64 Z"/>
+      <path class="hk-stitch" d="M120 41 C179 41 213 76 213 126 C213 176 177 205 120 205 C63 205 27 176 27 126 C27 76 61 41 120 41 Z"/>
     </g>
-    <!-- ears -->
-    <path class="fur line" d="M58 112 Q54 72 68 56 Q92 64 108 82 Z"/>
-    <path class="ear" d="M67 100 Q66 79 73 69 Q87 74 96 85 Z"/>
-    <path class="fur line" d="M182 112 Q186 72 172 56 Q148 64 132 82 Z"/>
-    <path class="ear" d="M173 100 Q174 79 167 69 Q153 74 144 85 Z"/>
-    <!-- mochi body -->
-    <path class="fur line" d="M36 162 C36 104 72 76 120 76 C168 76 204 104 204 162 C204 198 174 210 120 210 C66 210 36 198 36 162 Z"/>
-    <!-- forehead tabby stripes -->
-    <path class="stripe" d="M111 88 v10 M120 86 v12 M129 88 v10"/>
-    <!-- cheeks -->
-    <ellipse class="cheek" cx="76" cy="162" rx="12" ry="7"/>
-    <ellipse class="cheek" cx="164" cy="162" rx="12" ry="7"/>
+    <!-- big soft blush under the eyes, whiskers reaching past the face -->
+    <ellipse class="cheek" cx="68" cy="156" rx="17" ry="12" filter="url(#emiSoft)"/>
+    <ellipse class="cheek" cx="172" cy="156" rx="17" ry="12" filter="url(#emiSoft)"/>
+    <path class="whisker" d="M58 146 Q36 140 12 139 M58 153 Q36 151 10 153 M60 160 Q40 162 18 168 M182 146 Q204 140 228 139 M182 153 Q204 151 230 153 M180 160 Q200 162 222 168"/>
 
-    <!-- eyes: open -->
-    <g data-m="idle wave stretch sip think" class="eyes blink">
-      <ellipse class="ink" cx="94" cy="140" rx="9" ry="11.5"/>
-      <ellipse class="ink" cx="146" cy="140" rx="9" ry="11.5"/>
-      <circle class="shine" cx="97.5" cy="135.5" r="3.4"/>
-      <circle class="shine" cx="149.5" cy="135.5" r="3.4"/>
-      <circle class="shine" cx="91" cy="145" r="1.5"/>
-      <circle class="shine" cx="143" cy="145" r="1.5"/>
+    <!-- eyes: very big and round, wide apart, big dark pupils in a thin brown ring -->
+    <g data-m="idle wave sip think" class="eyes blink">
+      <circle class="iris" cx="81" cy="124" r="19"/>
+      <circle class="iris" cx="159" cy="124" r="19"/>
+      <circle class="pupil" cx="81" cy="124" r="15"/>
+      <circle class="pupil" cx="159" cy="124" r="15"/>
+      <path class="glint" d="M70 132 Q81 141 92 132"/>
+      <path class="glint" d="M148 132 Q159 141 170 132"/>
+      <ellipse class="shine" cx="87.5" cy="116.5" rx="4.8" ry="4" transform="rotate(-20 87.5 116.5)"/>
+      <ellipse class="shine" cx="165.5" cy="116.5" rx="4.8" ry="4" transform="rotate(-20 165.5 116.5)"/>
+      <circle class="shine" cx="75" cy="130" r="1.9"/>
+      <circle class="shine" cx="153" cy="130" r="1.9"/>
+      <circle class="ring-line" cx="81" cy="124" r="19"/>
+      <circle class="ring-line" cx="159" cy="124" r="19"/>
     </g>
     <!-- eyes: looking down at a book -->
     <g data-m="focus" class="eyes blink">
-      <ellipse class="ink" cx="94" cy="145" rx="8.5" ry="8"/>
-      <ellipse class="ink" cx="146" cy="145" rx="8.5" ry="8"/>
-      <circle class="shine" cx="96.5" cy="143" r="2.4"/>
-      <circle class="shine" cx="148.5" cy="143" r="2.4"/>
+      <ellipse class="iris" cx="81" cy="130" rx="17" ry="13"/>
+      <ellipse class="iris" cx="159" cy="130" rx="17" ry="13"/>
+      <ellipse class="pupil" cx="81" cy="132" rx="13" ry="10"/>
+      <ellipse class="pupil" cx="159" cy="132" rx="13" ry="10"/>
+      <circle class="shine" cx="86" cy="127" r="3.2"/>
+      <circle class="shine" cx="164" cy="127" r="3.2"/>
     </g>
     <!-- eyes: happy arcs -->
-    <path data-m="happy love eat comfort" class="ink-line" d="M84 143 Q94 129 104 143 M136 143 Q146 129 156 143"/>
+    <path data-m="happy love eat comfort stretch" class="ink-line" d="M65 128 Q81 109 97 128 M143 128 Q159 109 175 128"/>
     <!-- eyes: sleepy -->
-    <path data-m="sleepy" class="ink-line" d="M84 141 Q94 148 104 141 M136 141 Q146 148 156 141"/>
+    <path data-m="sleepy" class="ink-line" d="M65 125 Q81 136 97 125 M143 125 Q159 136 175 125"/>
 
-    <!-- nose -->
-    <path class="nose" d="M116 151 Q120 149 124 151 Q120 156 116 151 Z"/>
-    <!-- mouth: small w -->
-    <path data-m="idle stretch sip focus sleepy think comfort" class="ink-line thin" d="M110 157 Q115 163 120 157 Q125 163 130 157"/>
-    <!-- mouth: open smile -->
+    <!-- small nose, tiny mouth -->
+    <path class="nose" d="M114.5 140 Q120 137.5 125.5 140 Q121 146.5 120 146.5 Q119 146.5 114.5 140 Z"/>
+    <circle class="shine" cx="118.4" cy="140.3" r=".9"/>
+    <path data-m="idle sip focus sleepy think comfort" class="ink-line thin" d="M120 146.5 V150 M114 151.5 Q117 155 120 150 Q123 155 126 151.5"/>
     <g data-m="happy wave love">
-      <path class="mouth" d="M109 157 Q120 159 131 157 Q129 172 120 172 Q111 172 109 157 Z"/>
-      <path class="tongue" d="M114 166 Q120 162 126 166 Q124 171 120 171 Q116 171 114 166 Z"/>
+      <path class="mouth" d="M113 150 Q120 152 127 150 Q125.5 160 120 160 Q114.5 160 113 150 Z"/>
+      <path class="tongue" d="M116 155.5 Q120 153.5 124 155.5 Q122.8 159 120 159 Q117.2 159 116 155.5 Z"/>
     </g>
+    <ellipse data-m="stretch" class="mouth" cx="120" cy="156" rx="5.5" ry="7"/>
 
-    <!-- paws resting -->
-    <g data-m="idle happy sleepy think love">
-      <ellipse class="fur line" cx="92" cy="204" rx="16" ry="10"/>
-      <ellipse class="fur line" cx="148" cy="204" rx="16" ry="10"/>
+    <g transform="translate(0 8)">
+    <g class="hood">
+      <path class="hk-base" d="M115 200 Q100 212 92 228 Q101 227 108 232 Q115 218 120 206 Z"/>
+      <path class="hk-dots" d="M115 200 Q100 212 92 228 Q101 227 108 232 Q115 218 120 206 Z"/>
+      <path class="hk-base" d="M125 200 Q140 212 148 228 Q139 227 132 232 Q125 218 120 206 Z"/>
+      <path class="hk-dots" d="M125 200 Q140 212 148 228 Q139 227 132 232 Q125 218 120 206 Z"/>
+      <path class="hk-base" d="M118 199 Q102 190 98 198 Q97 207 116 205 Z M122 199 Q138 190 142 198 Q143 207 124 205 Z"/>
+      
+      <ellipse class="hk-base" cx="120" cy="202" rx="7" ry="6"/>
     </g>
-    <!-- stretch: body stays, show toe beans peeking at bottom -->
-    <g data-m="stretch">
-      <ellipse class="fur line" cx="96" cy="208" rx="13" ry="6"/>
-      <ellipse class="fur line" cx="144" cy="208" rx="13" ry="6"/>
+    <!-- sip: a big mug of tea with a heart on it, steam curling up -->
+    <g data-m="sip">
+      <path class="steam" d="M168 150 q-7 -9 0 -17 q7 -8 0 -16 M186 148 q-7 -9 0 -17 q7 -8 0 -14"/>
+      <path class="p-line nofill" d="M204 170 q18 0 18 15 q0 15 -18 15" stroke-width="7"/>
+      <path class="p-mug" d="M152 160 h54 v30 q0 20 -20 20 h-14 q-20 0 -20 -20 z"/>
+      <ellipse class="p-tea" cx="179" cy="161" rx="26" ry="5"/>
+      <path class="p-white" d="M179 196 c-9 -6 -10 -12 -5 -14 c3 -1 5 1 5 3 c0 -2 2 -4 5 -3 c5 2 4 8 -5 14 z"/>
+      <path class="p-gloss" d="M158 172 v18"/>
     </g>
-    <!-- wave -->
-    <g data-m="wave">
-      <ellipse class="fur line" cx="92" cy="204" rx="16" ry="10"/>
-      <g class="wavepaw">
-        <ellipse class="fur line" cx="198" cy="120" rx="13" ry="17"/>
-        <path class="bean" d="M193 114 h0.1 M198 111 h0.1 M203 114 h0.1"/>
+    <!-- focus: a big open book with a ribbon bookmark -->
+    <g data-m="focus">
+      <path class="p-ribbon" d="M136 194 v24 l5 -5 l5 5 v-24 z"/>
+      <path class="p-book" d="M58 182 Q88 168 120 180 Q152 168 182 182 L182 212 Q152 200 120 212 Q88 200 58 212 Z"/>
+      <path class="p-line nofill" d="M120 180 V212"/>
+      <path class="p-text" d="M70 186 q20 -6 40 0 M70 194 q20 -6 40 0 M70 202 q14 -4 28 0 M130 186 q20 -6 40 0 M130 194 q20 -6 40 0 M130 202 q14 -4 28 0"/>
+    </g>
+    <!-- eat: a ramen bowl with an egg, a fishcake swirl and chopsticks -->
+    <g data-m="eat">
+      <ellipse class="mouth" cx="120" cy="152" rx="4.5" ry="5"/>
+      <path class="noodle" d="M112 184 q-6 -10 2 -16 q7 -6 3 -14 M120 184 q5 -10 -1 -16 q-5 -6 1 -14 M128 184 q-5 -10 2 -16 q6 -6 -4 -14"/>
+      <path class="p-chop" d="M186 140 L148 178 M198 146 L156 182"/>
+      <path class="p-bowl" d="M62 180 h116 q-4 36 -58 36 q-54 0 -58 -36 z"/>
+      <path class="p-band" d="M70 194 q50 10 100 0"/>
+      <circle class="p-dot" cx="84" cy="204" r="2.4"/><circle class="p-dot" cx="120" cy="208" r="2.4"/><circle class="p-dot" cx="156" cy="204" r="2.4"/>
+      <ellipse class="p-white" cx="150" cy="180" rx="12" ry="7.5"/><circle class="p-yolk" cx="150" cy="180" r="4.8"/>
+      <ellipse class="p-white" cx="90" cy="180" rx="10" ry="6.5"/><path class="p-swirl" d="M90 180 m-1 0 a2 2 0 1 1 3 1.5 a4 4 0 1 1 -6 -3"/>
+    </g>
+    <!-- comfort: a big glossy heart held for you, with little sparkles -->
+    <g data-m="comfort">
+      <path class="heart" d="M120 218 C84 198 80 172 98 165 C110 160 118 167 120 176 C122 167 130 160 142 165 C160 172 156 198 120 218 Z"/>
+      <path class="p-gloss" d="M100 178 q2 -7 9 -8"/>
+      <g class="sparkles">
+        <path d="M60 180 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5 Z"/>
+        <path d="M182 176 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z"/>
       </g>
     </g>
-    <!-- sip: a little mug -->
-    <g data-m="sip">
-      <path class="steam" d="M150 172 q-5 -6 0 -12 M162 172 q-5 -6 0 -12"/>
-      <path class="line nofill" d="M174 188 q14 2 0 16"/>
-      <rect class="mug line" x="140" y="178" width="36" height="32" rx="8"/>
-      <path class="mug-band" d="M141 190 h34"/>
-      <ellipse class="fur line" cx="92" cy="204" rx="16" ry="10"/>
-      <ellipse class="fur line" cx="140" cy="200" rx="11" ry="9"/>
-    </g>
-    <!-- focus: an open book -->
-    <g data-m="focus">
-      <path class="book line" d="M74 192 Q97 182 120 190 Q143 182 166 192 L166 214 Q143 206 120 213 Q97 206 74 214 Z"/>
-      <path class="line nofill" d="M120 190 V213"/>
-      <path class="book-lines" d="M86 196 q12 -4 24 0 M86 203 q12 -4 24 0 M130 196 q12 -4 24 0 M130 203 q12 -4 24 0"/>
-      <ellipse class="fur line" cx="78" cy="203" rx="11" ry="9"/>
-      <ellipse class="fur line" cx="162" cy="203" rx="11" ry="9"/>
-    </g>
-
-
-    <!-- eat: a bowl of noodles, slurp -->
-    <g data-m="eat">
-      <ellipse class="mouth" cx="120" cy="161" rx="5" ry="5.5"/>
-      <path class="noodle" d="M113 194 q-4 -14 3 -30 M120 194 q4 -15 0 -31 M127 194 q-4 -14 0 -30"/>
-      <path class="line nofill chop" d="M156 142 L132 186 M166 146 L138 188"/>
-      <path class="bowl line" d="M84 192 h72 q-3 22 -36 22 q-33 0 -36 -22 z"/>
-      <path class="bowl-band" d="M90 200 h60"/>
-      <ellipse class="fur line" cx="82" cy="202" rx="11" ry="9"/>
-      <ellipse class="fur line" cx="158" cy="202" rx="11" ry="9"/>
-    </g>
-    <!-- comfort: holding a heart for you -->
-    <g data-m="comfort">
-      <path class="heart line" d="M120 214 C94 198 92 180 104 176 C112 173 118 178 120 184 C122 178 128 173 136 176 C148 180 146 198 120 214 Z"/>
-      <ellipse class="fur line" cx="98" cy="198" rx="12" ry="9"/>
-      <ellipse class="fur line" cx="142" cy="198" rx="12" ry="9"/>
-    </g>
-    <!-- love: little hearts float up -->
+    <!-- love: hearts of different sizes float up -->
     <g data-m="love" class="hearts">
-      <path d="M40 104 c-6 -6 -2 -14 4 -12 c2 1 3 3 3 4 c0 -1 1 -3 3 -4 c6 -2 10 6 4 12 l-7 6 z"/>
-      <path d="M196 84 c-5 -5 -2 -12 3 -10 c2 1 3 2 3 3 c0 -1 1 -2 3 -3 c5 -2 8 5 3 10 l-6 5 z"/>
-      <path d="M206 140 c-5 -5 -2 -12 3 -10 c2 1 3 2 3 3 c0 -1 1 -2 3 -3 c5 -2 8 5 3 10 l-6 5 z"/>
+      <path d="M14 80 c-8 -8 -3 -18 5 -15 c3 1 4 4 4 5 c0 -1 1 -4 4 -5 c8 -3 13 7 5 15 l-9 8 z"/>
+      <path d="M208 62 c-6 -6 -2 -14 4 -12 c2 1 3 3 3 4 c0 -1 1 -3 3 -4 c6 -2 10 6 4 12 l-7 6 z"/>
+      <path d="M222 106 c-5 -5 -2 -12 3 -10 c2 1 3 2 3 3 c0 -1 1 -2 3 -3 c5 -2 8 5 3 10 l-6 5 z"/>
+      <path d="M36 34 c-4 -4 -1 -9 2 -8 c1.5 .5 2 2 2 2.5 c0 -.5 .5 -2 2 -2.5 c3 -1 6 4 2 8 l-4 3.5 z"/>
+      <path d="M196 24 c-4 -4 -1 -9 2 -8 c1.5 .5 2 2 2 2.5 c0 -.5 .5 -2 2 -2.5 c3 -1 6 4 2 8 l-4 3.5 z"/>
     </g>
     <g data-m="eat comfort" class="blush-plus">
-      <ellipse cx="76" cy="162" rx="14" ry="8"/><ellipse cx="164" cy="162" rx="14" ry="8"/>
+      <ellipse cx="68" cy="148" rx="17" ry="9.5"/><ellipse cx="172" cy="148" rx="17" ry="9.5"/>
     </g>
-    <!-- extras -->
-    <g data-m="sleepy" class="zzz">
-      <text x="178" y="86">z</text><text x="194" y="66">z</text><text x="210" y="46">z</text>
+    <!-- wave: hello lines -->
+    <g data-m="wave" class="hi">
+      <path class="p-wave" d="M18 92 q-8 10 0 20 M8 86 q-12 16 0 32"/>
     </g>
+    <!-- stretch: a big yawn, stretchy lines and sleepy tears -->
+    <g data-m="stretch">
+      <path class="p-wave" d="M22 100 q-10 18 0 36 M10 94 q-14 24 0 48 M218 100 q10 18 0 36 M230 94 q14 24 0 48"/>
+      <path class="p-tear" d="M60 122 q-4 6 0 9 q4 -3 0 -9 z M180 122 q-4 6 0 9 q4 -3 0 -9 z"/>
+    </g>
+    <!-- sleepy: a moon, little stars, floating z's -->
+    <g data-m="sleepy">
+      <path class="p-moon" d="M36 14 a20 20 0 1 0 16 34 a15 15 0 1 1 -16 -34 z"/>
+      <path class="p-star" d="M64 22 l1.8 4.2 l4.2 1.8 l-4.2 1.8 l-1.8 4.2 l-1.8 -4.2 l-4.2 -1.8 l4.2 -1.8 Z M14 64 l1.4 3.2 l3.2 1.4 l-3.2 1.4 l-1.4 3.2 l-1.4 -3.2 l-3.2 -1.4 l3.2 -1.4 Z"/>
+      <g class="zzz"><text x="196" y="66">z</text><text x="210" y="46">z</text><text x="224" y="24">z</text></g>
+    </g>
+    <!-- happy: sparkles and a tiny flower -->
     <g data-m="happy" class="sparkles">
-      <path d="M34 88 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z"/>
-      <path d="M204 70 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 Z"/>
-      <path d="M214 140 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 Z"/>
+      <path d="M18 54 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5 Z"/>
+      <path d="M216 36 l3.5 8 l8 3.5 l-8 3.5 l-3.5 8 l-3.5 -8 l-8 -3.5 l8 -3.5 Z"/>
+      <path d="M226 98 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 Z"/>
     </g>
-    <g data-m="think" class="dots">
-      <circle cx="180" cy="74" r="4"/><circle cx="194" cy="60" r="5.5"/><circle cx="212" cy="44" r="7"/>
+    <g data-m="happy" class="p-flower">
+      <circle cx="40" cy="22" r="4"/><circle cx="47" cy="26" r="4"/><circle cx="45" cy="34" r="4"/><circle cx="36" cy="34" r="4"/><circle cx="33" cy="26" r="4"/>
+      <circle class="p-yolk" cx="40" cy="29" r="3.4"/>
     </g>
+    </g>
+  </g>
   </g>
 </svg>

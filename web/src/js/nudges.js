@@ -46,6 +46,7 @@ function nudgeSkip(n) {
 
 function askNudge(n) {
   chime();
+  emiWalk();
   say(pick(NUDGES[n.id].lines()), NUDGES[n.id].mood, [
     { label: "Done", fn: () => nudgeDone(n) },
     { label: "Not now", fn: () => nudgeSkip(n) },
@@ -56,6 +57,7 @@ function askNudge(n) {
 let quietNudge = null, quietTimer = null;
 function startQuiet(n) {
   quietNudge = n;
+  emiWalk();
   setMood(NUDGES[n.id].mood);
   const spot = $("spot");
   spot.classList.add("tappable");

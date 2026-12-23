@@ -30,6 +30,7 @@ function openSettings() {
   renderNudgeSettings();
   renderMemories();
   $("resetConfirm").hidden = true;
+  $("moreSettings").open = false;
   if (!$("settings").open) $("settings").showModal();
 }
 
@@ -41,9 +42,10 @@ function renderNudgeSettings() {
     on.checked = n.on;
     const mins = h("input", { type: "number", class: "field mins", id: "nmin-" + n.id, min: "5", max: "240", value: String(n.every), "aria-label": n.label + " every how many minutes" });
     list.append(h("div", { class: "set" },
-      h("label", { for: "nmin-" + n.id }, n.label, h("small", {}, S.demo ? "every … minutes (seconds in demo speed)" : "every … minutes")),
-      h("div", { class: "set-controls" }, mins, on)));
+      h("label", { for: "nmin-" + n.id }, n.label),
+      h("div", { class: "set-controls" }, h("span", { class: "mins-wrap" }, mins, S.demo ? "sec" : "min"), on)));
   });
+  $("nudgeUnit").textContent = S.demo ? "How often each nudge comes, in seconds (demo speed is on)." : "How often each nudge comes, in minutes.";
 }
 
 function renderMemories() {
