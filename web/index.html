@@ -65,25 +65,9 @@
   --read: var(--body);
   font-size: 17px;
 }
-/* Dark palette. Repeated for the system setting and for an explicit dark choice. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #1E1A19; --surface: #29231F; --line: #3B332E; --ink: #F3EDE2; --muted: #BDB2A8;
-    --accent: #E9C46A; --accent-ink: #1E1A19; --accent-soft: #352D29; --rose: #85CED1;
-    --matcha: #A9C28F; --matcha-soft: #2F3528; --aqua: #85CED1; --aqua-soft: #233536;
-    --shadow: 0 0 0 1px #3B332E, 0 8px 24px rgba(0, 0, 0, .25);
-    --cat-shadow: rgba(0, 0, 0, .3);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #1E1A19; --surface: #29231F; --line: #3B332E; --ink: #F3EDE2; --muted: #BDB2A8;
-  --accent: #E9C46A; --accent-ink: #1E1A19; --accent-soft: #352D29; --rose: #85CED1;
-  --matcha: #A9C28F; --matcha-soft: #2F3528; --aqua: #85CED1; --aqua-soft: #233536;
-  --shadow: 0 0 0 1px #3B332E, 0 8px 24px rgba(0, 0, 0, .25);
-  --cat-shadow: rgba(0, 0, 0, .3);
-  color-scheme: dark;
-}
+/* One calm light palette everywhere, even when the computer is set to dark mode
+   (the old dark theme was never redesigned and made Emi's balloon unreadable). */
+:root { color-scheme: light; }
 /* Comfort settings */
 :root[data-size="s"] { font-size: 15px; }
 :root[data-size="l"] { font-size: 20px; }
@@ -1248,6 +1232,12 @@ body { line-height: 1.55; letter-spacing: .005em; }
 @media (min-width: 1100px) and (max-height: 760px) {
   :root { --page-pad: clamp(36px, 5.5vh, 56px); }
   :root[data-tight="1"] .stage { padding-block: var(--s3) !important; }
+}
+
+/* Desktop during setup: the jar and timer are hidden, so Emi's tile fills the whole left column
+   and lines up with the list and the setup card. */
+@media (min-width: 1100px) {
+  .app:has(#jarCard[hidden]) .stage { grid-row: 2 / 5; }
 }
 /* Emi, the desk-buddy kitten (drawing in emi/emi.svg.html).
    Parts of the drawing carry data-m="mood mood…" and are shown only in those moods (see setMood in js/emi.js). */
